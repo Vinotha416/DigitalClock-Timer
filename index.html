@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Digital Clock & Reminder</title>
+</head>
+<body>
+  <h2>🕒 Digital Clock & Reminder System</h2>
+  <p id="time"></p>
+  <audio id="alertSound" src="notification.mp3" preload="auto"></audio>
+
+  <script>
+    // Display live clock
+    function updateClock() {
+      const now = new Date();
+      document.getElementById("time").textContent = now.toLocaleString();
+    }
+    setInterval(updateClock, 1000);
+
+    // Function to check reminder every 5 seconds
+    setInterval(() => {
+      fetch("check_reminder.php")
+        .then(res => res.json())
+        .then(data => {
+          if (data.trigger) {
+            // Play sound
+            document.getElementById("alertSound").play();
+            // Show alert
+            alert("⏰ Reminder: " + data.title);
+            // Optional: Show notification
+            if (Notification.permission === "granted") {
+              new Notification("⏰ Reminder Alert!", { body: data.title });
+            }
+          }
+        });
+    }, 5000);
+
+    // Ask permission for notifications
+    if (Notification.permission !== "granted") {
+      Notification.requestPermission();
+    }
+  </script>
+</body>
+</html>
